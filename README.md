@@ -25,8 +25,8 @@ its own dev environment setup.
 
 [docs/examples/](docs/examples/README.md) holds a copyable starting point in
 this layout: an `example` image, an `example` manifest, and the `base`,
-`agents`, `dotfiles`, and `example` layers. No command reads it, and
-`make install` does not install it.
+`agents`, `dotfiles`, and `example` layers. No command reads it, and the
+package does not install it.
 
 ### How `dctl init` works
 
@@ -96,7 +96,7 @@ Prerequisites:
 - Dev Container CLI (`devcontainer`)
 
 ```bash
-make install
+nix profile install github:gubasso/devcontainerctl   # or build nix/package.nix, see Install
 mkdir -p ~/.config/dctl
 cp -r docs/examples/config/dctl/images docs/examples/config/dctl/devcontainer ~/.config/dctl/
 $EDITOR ~/.config/dctl/devcontainer/agents/devcontainer.json   # keep only the mounts whose host paths exist
@@ -107,7 +107,7 @@ dctl ws up
 dctl ws shell
 ```
 
-1. `make install` — installs `dctl`, its shell modules, and the schemas; it writes nothing to `~/.config/dctl/`
+1. Install the package of [`nix/package.nix`](#install) — it holds `dctl`, its shell modules, and the schemas; it writes nothing to `~/.config/dctl/`
 2. Write your user config: here, copy the images and devcontainer layers of [docs/examples/](docs/examples/README.md) into `~/.config/dctl/`, and edit them before `dctl init`. Every bind source of a layer must exist on the host, so remove the agent mounts that you do not use ([docs/examples/](docs/examples/README.md#copy-them))
 3. `dctl init --devcontainer example` — registers the project, auto-builds the managed image if missing, and runs the smoke test (`jq` is required for manifest-backed projects)
 4. `dctl image build` — optional rebuild of your managed images via an explicit target, the no-arg picker, or `--all`
@@ -303,12 +303,13 @@ The names are yours. Each image installs what your projects need.
 
 | Directory | Purpose | Used at runtime? |
 | --- | --- | --- |
-| `~/.local/share/dctl/` | Installed schemas (`schemas/`) | Yes — read to validate manifests and the project registry |
 | `~/.config/dctl/` | User config, written by you: devcontainer manifests and layers, Dockerfiles, project registry, defaults | Yes — sole runtime source for builds, merges, and container operations |
 | `$XDG_RUNTIME_DIR/dctl/` | Runtime-generated merged `devcontainer.json` output, regenerated fresh on every command and never cached (fallback `${TMPDIR:-/tmp}/dctl-$(id -u)/dctl/`) | Yes — regenerated and consumed by `dctl ws up`/`reup`/`test` |
 
-The first two honor `XDG_DATA_HOME` and `XDG_CONFIG_HOME`; the generated output
-honors `XDG_RUNTIME_DIR`.
+The user config honors `XDG_CONFIG_HOME`, and the generated output honors
+`XDG_RUNTIME_DIR`. The schemas that validate the manifests and the project
+registry ship with `dctl`, in `schemas/` beside `lib/dctl/`.
+`DCTL_SCHEMAS_DIR` overrides that folder.
 
 ## Automation
 
@@ -326,20 +327,28 @@ The timer runs `dctl image build --all` on a weekly schedule.
 
 ### Install
 
+[`nix/package.nix`](nix/package.nix) is the one package expression of
+`dctl`. The flake exposes it as `packages.<system>.default`:
+
 ```bash
-make install
+nix build                                   # ./result/bin/dctl
+nix profile install github:gubasso/devcontainerctl
 ```
 
-This installs:
+A host configuration can build the same file from a source pin of this
+repository, with its own nixpkgs:
 
-- `dctl` to `~/.local/bin/dctl`
-- shell modules to `~/.local/lib/dctl/`
-- schema files to `~/.local/share/dctl/schemas/`
+```nix
+pkgs.callPackage "${src}/nix/package.nix" { }
+```
 
-`make install` installs no image, no layer, and no manifest, and does not write
-to `~/.config/dctl/`. Write your user config there (see
-[docs/examples/](docs/examples/README.md) for a starting point), then run
-`dctl init` to register the current project.
+The package installs `bin/dctl`, the shell modules, and the schemas under
+`share/dctl/`, and puts `jq`, `yq`, and the base tools on the `PATH` of
+`dctl`. The host supplies Docker, the Dev Container CLI, and the optional
+`gh`, `glab`, `fzf`, and `check-jsonschema`. The package installs no image,
+no layer, and no manifest, and does not write to `~/.config/dctl/`. Write
+your user config there (see [docs/examples/](docs/examples/README.md) for a
+starting point), then run `dctl init` to register the current project.
 
 ### Install systemd units
 
@@ -347,16 +356,19 @@ to `~/.config/dctl/`. Write your user config there (see
 make install-systemd
 ```
 
-This installs `dctl-image-build.service` and `dctl-image-build.timer` into the user systemd directory.
+This installs `dctl-image-build.service` and `dctl-image-build.timer` into
+the user systemd directory. The service runs the `dctl` of `PATH` by its
+absolute path. Set `DCTL_BIN` to choose another one.
 
 ### Uninstall
 
 ```bash
-make uninstall
 make uninstall-systemd
+nix profile remove devcontainerctl
 ```
 
-Use `make uninstall` to remove the installed binary, shell modules, and schemas. For one release it also removes the Dockerfiles, devcontainer manifests, and layers that older releases installed under `~/.local/share/dctl/`. Use `make uninstall-systemd` to remove and disable the weekly rebuild timer.
+`make uninstall-systemd` disables the weekly rebuild timer and removes its
+units. Remove the package with the tool that installed it.
 
 ## Development
 

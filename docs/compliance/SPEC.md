@@ -198,15 +198,14 @@ user could set.
 
 ## 9. Install and packaging
 
-- `install.sh` is PREFIX-overridable, XDG-aware, EUID-detecting, and
-  writes `$XDG_DATA_HOME/dctl/install-manifest.txt`.
-- `uninstall.sh` reads the manifest and removes the listed files.
-- Makefile install targets delegate to the scripts. No hardcoded file
-  lists in the Makefile.
-- Completions install to `bash-completion/completions`,
+- `nix/package.nix` is the one package expression. The flake and a host
+  configuration build it with `pkgs.callPackage`.
+- No Makefile target and no script installs into a `PATH` folder. The
+  tool that installed the package removes it.
+- The package installs completions to `bash-completion/completions`,
   `zsh/site-functions`, `fish/vendor_completions.d`.
 - Man page is built from `man/dctl.1.scd` via `make man`.
-- `DCTL_VERSION` is injected at install time from
+- `DCTL_VERSION` is injected at build time from
   `git describe --tags --always`.
 
 ## 10. Testing

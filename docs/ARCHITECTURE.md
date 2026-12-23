@@ -243,7 +243,7 @@ devcontainer --version
 
 dctl ships no image. The user writes one folder per image,
 `~/.config/dctl/images/<name>/Dockerfile`, and `dctl image build` tags it
-`devimg/<name>:latest`. `make install` installs no Dockerfile. For a starting
+`devimg/<name>:latest`. The package installs no Dockerfile. For a starting
 point, see [`examples/`](examples/README.md).
 
 ### User Naming Convention

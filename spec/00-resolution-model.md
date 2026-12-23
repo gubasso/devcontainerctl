@@ -41,22 +41,21 @@ The implemented split is:
   - user defaults
   - devcontainer manifests and layers
   - managed Dockerfiles
-- `~/.local/share/dctl/`
-  - schemas
 - `$XDG_RUNTIME_DIR/dctl/devcontainer/`
   - runtime-generated merged `devcontainer.json` files, regenerated fresh on
     every command and never cached (fallback
     `${TMPDIR:-/tmp}/dctl-$(id -u)/dctl/devcontainer/`)
 
-Config and data paths honor `XDG_CONFIG_HOME` and `XDG_DATA_HOME`; the generated
-merged config honors `XDG_RUNTIME_DIR`.
+Config paths honor `XDG_CONFIG_HOME`; the generated merged config honors
+`XDG_RUNTIME_DIR`. The schemas ship with `dctl`, in `schemas/` beside
+`lib/dctl/`, and `DCTL_SCHEMAS_DIR` overrides that folder.
 
 ## Global Managed-Asset Rule
 
 If files are not in `~/.config/dctl/`, they cannot be used at runtime.
 
-- `dctl` ships no image, no layer, and no manifest; `make install` installs
-  only the CLI, its shell modules, and the schemas under `~/.local/share/dctl/`
+- `dctl` ships no image, no layer, and no manifest; the package of
+  `nix/package.nix` installs only the CLI, its shell modules, and the schemas
 - The user writes `~/.config/dctl/`: by hand, with a dotfiles manager, or with
   home-manager; [`docs/examples/`](../docs/examples/README.md) shows a starting
   point that no command reads

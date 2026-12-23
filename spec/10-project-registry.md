@@ -54,10 +54,10 @@ The registry schema ships with the project at:
 schemas/projects.schema.yaml
 ```
 
-and installs to:
+and ships beside the shell modules, in the package and in the repository:
 
 ```text
-~/.local/share/dctl/schemas/projects.schema.yaml
+schemas/projects.schema.yaml
 ```
 
 Validation happens on every read. If `check-jsonschema` is present, `dctl` uses

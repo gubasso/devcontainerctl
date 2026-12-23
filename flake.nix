@@ -29,6 +29,13 @@
       {
         formatter = pkgs.nixfmt-rfc-style;
 
+        # The same file that a host configuration builds from its pin of
+        # this repository.
+        packages = rec {
+          dctl = pkgs.callPackage ./nix/package.nix { };
+          default = dctl;
+        };
+
         # The test runners, the tools that the Makefile targets and the
         # `language: system` hooks call, and the node of the slides build.
         # The host supplies the hook runner prek, which builds every other

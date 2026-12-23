@@ -1,72 +1,16 @@
-BIN_DIR ?= $(HOME)/.local/bin
-DATA_DIR ?= $(HOME)/.local/share/dctl
-LIB_DIR ?= $(HOME)/.local/lib/dctl
+# The dctl of PATH, which the package of nix/package.nix installs. The
+# service runs it by its absolute path.
+DCTL_BIN ?= $(shell command -v dctl)
 SYSTEMD_DIR ?= $(HOME)/.local/share/systemd/user
 
 INSTALL := install
 
-LIB_FILES := common.sh ws.sh image.sh init.sh test.sh auth.sh config.sh providers.sh
-
-# The seed files that releases before the removal of `dctl deploy` installed
-# under $(DATA_DIR) and $(LIB_DIR). `make uninstall` still removes them, so an
-# upgrade leaves no stale copy. Drop these lists one release later.
-LEGACY_SEED_IMAGES := agents python-dev rust-dev zig-dev
-LEGACY_SEED_IMAGE_FILES := Dockerfile zig-zls-init
-LEGACY_SEED_LAYERS := agents python rust zig general coordinator base
-LEGACY_SEED_LAYER_FILES := devcontainer.json seccomp-bwrap.json
-LEGACY_SEED_MANIFESTS := general coordinator python rust zig
-LEGACY_LIB_FILES := deploy.sh
-
-.PHONY: install uninstall install-systemd uninstall-systemd test test-unit test-integration lint check gate-no-eval gate-no-raw-ansi gate-one-public-fn-per-file
-
-install:
-	$(INSTALL) -d "$(BIN_DIR)"
-	$(INSTALL) -m 755 bin/dctl "$(BIN_DIR)/dctl"
-	$(INSTALL) -d "$(LIB_DIR)"
-	for lib in $(LIB_FILES); do \
-		$(INSTALL) -m 644 "lib/dctl/$$lib" "$(LIB_DIR)/$$lib"; \
-	done
-	$(INSTALL) -d "$(DATA_DIR)/schemas"
-	$(INSTALL) -m 644 schemas/compose.schema.yaml "$(DATA_DIR)/schemas/compose.schema.yaml"
-	$(INSTALL) -m 644 schemas/projects.schema.yaml "$(DATA_DIR)/schemas/projects.schema.yaml"
-	@printf '\n'
-	@case ":$$PATH:" in *:"$(BIN_DIR)":*) ;; *) \
-		printf '\033[1;33mWARN:\033[0m %s is not in PATH\n' "$(BIN_DIR)"; \
-		printf '      Add to your shell profile: export PATH="%s:$$PATH"\n' "$(BIN_DIR)"; \
-	;; esac
-
-uninstall:
-	rm -f "$(BIN_DIR)/dctl"
-	for lib in $(LIB_FILES) $(LEGACY_LIB_FILES); do \
-		rm -f "$(LIB_DIR)/$$lib"; \
-	done
-	rmdir "$(LIB_DIR)" 2>/dev/null || true
-	for image in $(LEGACY_SEED_IMAGES); do \
-		for file in $(LEGACY_SEED_IMAGE_FILES); do \
-			rm -f "$(DATA_DIR)/images/$$image/$$file"; \
-		done; \
-		rmdir "$(DATA_DIR)/images/$$image" 2>/dev/null || true; \
-	done
-	rmdir "$(DATA_DIR)/images" 2>/dev/null || true
-	for layer in $(LEGACY_SEED_LAYERS); do \
-		for file in $(LEGACY_SEED_LAYER_FILES); do \
-			rm -f "$(DATA_DIR)/devcontainers/$$layer/$$file"; \
-		done; \
-		rmdir "$(DATA_DIR)/devcontainers/$$layer" 2>/dev/null || true; \
-	done
-	for manifest in $(LEGACY_SEED_MANIFESTS); do \
-		rm -f "$(DATA_DIR)/devcontainers/$${manifest}.yaml"; \
-	done
-	rm -f "$(DATA_DIR)/devcontainers/README.md"
-	rmdir "$(DATA_DIR)/devcontainers" 2>/dev/null || true
-	rm -f "$(DATA_DIR)/schemas/compose.schema.yaml"
-	rm -f "$(DATA_DIR)/schemas/projects.schema.yaml"
-	rmdir "$(DATA_DIR)/schemas" 2>/dev/null || true
-	rmdir "$(DATA_DIR)" 2>/dev/null || true
+.PHONY: install-systemd uninstall-systemd test test-unit test-integration lint check gate-no-eval gate-no-raw-ansi gate-one-public-fn-per-file
 
 install-systemd:
+	@test -n "$(DCTL_BIN)" || { printf '%s\n' "dctl is not on PATH: install the package of nix/package.nix, or set DCTL_BIN" >&2; exit 1; }
 	$(INSTALL) -d "$(SYSTEMD_DIR)"
-	sed "s|^ExecStart=.*|ExecStart=$(BIN_DIR)/dctl image build --all|" systemd/dctl-image-build.service \
+	sed "s|^ExecStart=.*|ExecStart=$(DCTL_BIN) image build --all|" systemd/dctl-image-build.service \
 		>"$(SYSTEMD_DIR)/dctl-image-build.service"
 	chmod 644 "$(SYSTEMD_DIR)/dctl-image-build.service"
 	$(INSTALL) -m 644 systemd/dctl-image-build.timer "$(SYSTEMD_DIR)/dctl-image-build.timer"

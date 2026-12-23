@@ -15,7 +15,8 @@ WORKSPACE_FOLDER="$(cd -- "$WORKSPACE_FOLDER" && pwd -P)"
 : "${DCTL_DEVCONTAINER_GEN_DIR:=${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}/dctl-$(id -u)}/dctl/devcontainer}"
 : "${DCTL_DEVCONTAINER_DIR:=${DCTL_CONFIG_DIR}/devcontainer}"
 : "${DCTL_IMAGES_DIR:=${DCTL_CONFIG_DIR}/images}"
-: "${DCTL_SCHEMAS_DIR:=${XDG_DATA_HOME:-$HOME/.local/share}/dctl/schemas}"
+# schemas/ ships beside lib/, in the repository and in the package.
+: "${DCTL_SCHEMAS_DIR:=$(cd -- "${DCTL_LIB_DIR}/../.." && pwd -P)/schemas}"
 
 readonly DCTL_VERSION
 readonly WORKSPACE_FOLDER

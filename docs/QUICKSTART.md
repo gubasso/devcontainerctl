@@ -14,7 +14,7 @@ Edit the copies before `dctl init`: every bind source of a layer must exist on
 the host ([examples/](examples/README.md#copy-them)).
 
 ```bash
-make install
+nix profile install github:gubasso/devcontainerctl   # or build nix/package.nix
 mkdir -p ~/.config/dctl
 cp -r docs/examples/config/dctl/images docs/examples/config/dctl/devcontainer ~/.config/dctl/
 $EDITOR ~/.config/dctl/devcontainer/agents/devcontainer.json   # keep only the mounts whose host paths exist

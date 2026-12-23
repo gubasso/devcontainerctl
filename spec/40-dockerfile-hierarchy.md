@@ -48,7 +48,7 @@ and builds every parent before its child:
    manager, or with home-manager
 2. Run `dctl image build <name>`
 
-`make install` never writes files under `~/.config/`.
+The package of `nix/package.nix` never writes files under `~/.config/`.
 
 ## Architecture Notes
 

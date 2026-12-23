@@ -23,7 +23,7 @@ This document records how the approved design work landed in the repository.
 ### Layers and Dockerfiles
 
 - `dctl` ships no image, no layer, and no manifest; `docs/examples/` holds
-  copyable examples that no command reads and `make install` does not install
+  copyable examples that no command reads and the package does not install
 - manifest-driven multi-layer merge is implemented
 - `lib/dctl/image.sh` resolves Dockerfiles from user config only and builds
   each managed parent before its child

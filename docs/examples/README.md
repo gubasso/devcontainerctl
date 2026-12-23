@@ -2,7 +2,7 @@
 
 dctl is agnostic. It composes, builds, and runs devcontainers from the configuration in `~/.config/dctl/`, and ships no image, no layer, and no manifest. You write that folder: by hand, with a dotfiles manager, or with home-manager. dctl installs, activates, and names no dev environment manager.
 
-This folder holds a small, working configuration to copy from, for a person or a coding agent. No dctl command reads it, and `make install` does not install it.
+This folder holds a small, working configuration to copy from, for a person or a coding agent. No dctl command reads it, and the package does not install it.
 
 ## What each example shows
 
