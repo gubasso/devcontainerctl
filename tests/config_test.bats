@@ -12,8 +12,7 @@ setup() {
   # The merged config is regenerated (never cached) under $XDG_RUNTIME_DIR.
   export XDG_RUNTIME_DIR="${TEST_TMPDIR}/xdg-runtime"
   export WORKSPACE_FOLDER="${TEST_TMPDIR}/workspace"
-  mkdir -p "${XDG_DATA_HOME}/dctl/images" "${XDG_DATA_HOME}/dctl/schemas" \
-    "${XDG_CONFIG_HOME}/dctl" "${XDG_RUNTIME_DIR}/dctl" "$WORKSPACE_FOLDER"
+  mkdir -p "${XDG_CONFIG_HOME}/dctl" "${XDG_RUNTIME_DIR}/dctl" "$WORKSPACE_FOLDER"
   unset DCTL_CONFIG DCTL_CLI_CONFIG 2>/dev/null || true
 
   local repo_root="${BATS_TEST_DIRNAME}/.."
@@ -23,10 +22,6 @@ setup() {
   source "${DCTL_LIB_DIR}/common.sh"
   # shellcheck source=/dev/null
   source "${DCTL_LIB_DIR}/config.sh"
-
-  # Copy schema for validation tests
-  cp "${BATS_TEST_DIRNAME}/../schemas/projects.schema.yaml" \
-    "${XDG_DATA_HOME}/dctl/schemas/projects.schema.yaml"
 
   # Clear git env leaked by pre-commit
   unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_OBJECT_DIRECTORY \

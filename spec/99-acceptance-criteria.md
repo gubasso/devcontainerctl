@@ -320,15 +320,16 @@ Expected result:
   manifest exists
 - Only manifest-backed configs are listed
 
-### 24. `make install` scope
+### 24. Package scope
 
 Scenario:
 
-- User runs `make install`
+- User builds the package of `nix/package.nix`
 
 Expected result:
 
-- Files are written only to the bin, lib, and schema locations
+- The package holds only `bin/dctl`, the shell modules, and the schemas
+- The Makefile has no target that installs into a `PATH` folder
 - No image, layer, or manifest is installed
 - No files are written to `~/.config/dctl/` or the runtime generated dir
 
@@ -342,18 +343,17 @@ Expected result:
 
 - `dctl` fails with `Unknown command group: deploy`
 
-### 26. `make uninstall` removes legacy seed files
+### 26. Schemas ship beside the shell modules
 
 Scenario:
 
-- An older release left Dockerfiles under `~/.local/share/dctl/images/` and
-  manifests and layers under `~/.local/share/dctl/devcontainers/`
-- User runs `make uninstall`
+- `DCTL_SCHEMAS_DIR` is not set
+- `dctl` validates a manifest or the project registry
 
 Expected result:
 
-- Those files and their empty folders are removed
-- Nothing under `~/.config/dctl/` is touched
+- `dctl` reads the schemas from `schemas/` beside `lib/dctl/`
+- `dctl` reads nothing under `~/.local/share/dctl/`
 
 ### 27. Image build with no Dockerfile
 

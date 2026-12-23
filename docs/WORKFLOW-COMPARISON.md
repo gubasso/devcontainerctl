@@ -155,7 +155,7 @@ dctl init --devcontainer python
 
 **3. Registers the current project** by writing the manifest name (`devcontainer-manifest: python`) to `~/.config/dctl/projects.yaml` and auto-building the managed image if needed. The merged config is not persisted here — it is regenerated fresh from the layers under `$XDG_RUNTIME_DIR/dctl/devcontainer/python/devcontainer.json` on every `dctl ws up`/`reup`/`test`.
 
-**How the team shares it:** `~/.config/dctl/` is just files. The team keeps it in a shared repo, and each teammate puts it in place by hand or with a dotfiles manager. Every teammate runs `make install` once and then `dctl init --devcontainer python` inside each project. No Dockerfile to copy between repos, no per-project config to keep in sync. When the team adds a tool to the image, they update the shared Dockerfile in one place and every project picks it up on the next `dctl image build`.
+**How the team shares it:** `~/.config/dctl/` is just files. The team keeps it in a shared repo, and each teammate puts it in place by hand or with a dotfiles manager. Every teammate installs the `dctl` package once and then `dctl init --devcontainer python` inside each project. No Dockerfile to copy between repos, no per-project config to keep in sync. When the team adds a tool to the image, they update the shared Dockerfile in one place and every project picks it up on the next `dctl image build`.
 
 | | Docker | Dev Container CLI | dctl |
 |---|---|---|---|
@@ -163,7 +163,7 @@ dctl init --devcontainer python
 | Build commands | 1 (`docker buildx build`) | 1 (`docker buildx build`) | 0 (deferred to `dctl image build`) |
 | Post-create setup | Manual — `docker exec` or custom entrypoint | Declarative — `postCreateCommand` in JSON | Declarative — `postCreateCommand` in a shared layer |
 | Per-project duplication | Yes — each repo gets its own Dockerfile | Yes — each repo gets both files | No — shared across workspaces |
-| Team onboarding | Clone repo, write/copy Dockerfile, build | Clone repo, write/copy both files, build | `make install`, the shared `~/.config/dctl/`, then `dctl init --devcontainer python` |
+| Team onboarding | Clone repo, write/copy Dockerfile, build | Clone repo, write/copy both files, build | The `dctl` package, the shared `~/.config/dctl/`, then `dctl init --devcontainer python` |
 
 ## Step 2: Start the workspace
 
@@ -872,4 +872,4 @@ Benefits:
 | **Manual files** | **1 Dockerfile per project** | **1 Dockerfile + 1 JSON per project** | **User config only, written once** |
 | **Per-project duplication** | **Yes** | **Yes (both files)** | **No** |
 
-`dctl` does not replace Docker or devcontainers — it builds on both. The value is in conventions: managed images, shared config, workspace-aware container identity, and automatic credential forwarding for GitHub (`gh`) and GitLab (`glab`) — with graceful degradation when either CLI is missing or unauthenticated. Ana writes her image and layers once instead of per project, and her teammates get the same setup with `make install`, the shared `~/.config/dctl/`, and `dctl init`.
+`dctl` does not replace Docker or devcontainers — it builds on both. The value is in conventions: managed images, shared config, workspace-aware container identity, and automatic credential forwarding for GitHub (`gh`) and GitLab (`glab`) — with graceful degradation when either CLI is missing or unauthenticated. Ana writes her image and layers once instead of per project, and her teammates get the same setup with the `dctl` package, the shared `~/.config/dctl/`, and `dctl init`.

@@ -5,9 +5,10 @@ The unified `dctl` CLI for AI-agent devcontainer sandboxes, built and run from t
 ## Quick Orientation
 
 - `bin/dctl` — thin CLI entrypoint (bootstrap, source modules, dispatch)
+- `nix/package.nix` — the one package expression; the flake and host configurations build it with `pkgs.callPackage`
 - `lib/dctl/` — shell library modules (`common`, `ws`, `image`, `init`, `test`, `auth`, `config`)
 - `schemas/` — JSON Schemas for composition manifests and the project registry
-- `docs/examples/` — copyable examples in the layout of `~/.config/dctl/` (an image, a manifest, layers); no command reads them and `make install` does not install them
+- `docs/examples/` — copyable examples in the layout of `~/.config/dctl/` (an image, a manifest, layers); no command reads them and the package does not install them
 - `systemd/` — weekly image rebuild timer + service
 - `tests/` — bats-based unit and integration coverage
 
@@ -33,7 +34,7 @@ Tests are written with `bats`.
 - Selectable devcontainers are defined by YAML manifests (`*.yaml`) with a `layers` array declaring composition order; the last layer is the leaf, preceding layers are shared; layer directories without manifests are not listed or selectable
 - `dctl` resolves `devcontainer.json` through a six-level precedence chain: CLI flag, env var, registry, local file, sibling discovery, user default
 - `dctl ws` commands match containers by workspace label, so work-clones keep separate container identity
-- `dctl` ships no image, no layer, and no manifest; `make install` installs only `bin/dctl`, `lib/dctl/*.sh`, and the schemas (`~/.local/share/dctl/schemas/`); all runtime operations use user config (`~/.config/dctl/`) exclusively, which the user writes
+- `dctl` ships no image, no layer, and no manifest; the package of `nix/package.nix` installs only `bin/dctl`, `lib/dctl/*.sh`, and `schemas/`, in the layout of the repository; `common.sh` finds `schemas/` beside `lib/`; the Makefile has no target that installs into a `PATH` folder; all runtime operations use user config (`~/.config/dctl/`) exclusively, which the user writes
 - `dctl` installs, activates, and names no dev environment manager; each project owns its own dev environment setup, and the user's image carries what the projects need
 - Dotfiles are optional and belong in a user layer such as `dotfiles`, not in image build inputs
 

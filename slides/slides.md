@@ -957,7 +957,7 @@ The CLI maps 1-to-1 onto the workflow — no `--workspace-folder` ceremony, no `
 <div class="opacity-70 mb-1"><strong>A.</strong> Start from the examples</div>
 
 ```bash
-make install && mkdir -p ~/.config/dctl
+nix profile install github:gubasso/devcontainerctl && mkdir -p ~/.config/dctl
 cp -r docs/examples/config/dctl/{images,devcontainer} ~/.config/dctl/
 # edit the copies: every bind source must exist
 
@@ -968,7 +968,7 @@ dctl init --devcontainer example && dctl ws up
 <div class="mt-3 opacity-70 mb-1"><strong>B.</strong> Shared/team config</div>
 
 ```bash
-make install
+nix profile install github:gubasso/devcontainerctl
 git clone git@github.com:team/dctl-config ~/.config/dctl
 
 cd ~/projects/snackbar-api
@@ -1007,7 +1007,7 @@ class: act-dctl
 
 - <mdi-clock-outline class="inline text-brand-accent" /> &nbsp; **Weekly image refresh, opt-in.** A user-systemd timer runs `dctl image build --all` so the fleet stays current.
 
-- <mdi-folder-multiple-outline class="inline text-brand-warn" /> &nbsp; **XDG-clean.** Schemas in `~/.local/share/dctl/`, your config in `~/.config/dctl/`, the merged output regenerated fresh (never cached) in `$XDG_RUNTIME_DIR/dctl/`. Honors `XDG_*_HOME`. Nothing in the project repo.
+- <mdi-folder-multiple-outline class="inline text-brand-warn" /> &nbsp; **XDG-clean.** Schemas ship with the package, your config in `~/.config/dctl/`, the merged output regenerated fresh (never cached) in `$XDG_RUNTIME_DIR/dctl/`. Honors `XDG_*_HOME`. Nothing in the project repo.
 
 <!--
 The non-obvious wins. Each of these would be a custom shell snippet or wiki

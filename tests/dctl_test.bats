@@ -824,64 +824,23 @@ EOF
   [[ $output == *"Unknown command group: deploy"* ]]
 }
 
-# bats test_tags=integration
-@test "make install installs bin, lib, and schemas, and no seed" {
-  local bin_dir data_dir lib_dir
-  bin_dir="${TEST_TMPDIR}/bin-install"
-  data_dir="${TEST_TMPDIR}/data-home/dctl"
-  lib_dir="${TEST_TMPDIR}/lib/dctl"
-
-  run make -C "${BATS_TEST_DIRNAME}/.." install \
-    BIN_DIR="$bin_dir" DATA_DIR="$data_dir" LIB_DIR="$lib_dir"
+@test "common.sh finds the schemas beside lib" {
+  run bash -c 'unset DCTL_SCHEMAS_DIR; source "$1/common.sh"; printf "%s\n" "$DCTL_SCHEMAS_DIR"' _ "$DCTL_LIB_DIR"
   [ "$status" -eq 0 ]
-
-  [ -x "${bin_dir}/dctl" ]
-  [ -f "${lib_dir}/common.sh" ]
-  [ -f "${lib_dir}/init.sh" ]
-  [ ! -e "${lib_dir}/deploy.sh" ]
-  [ -f "${data_dir}/schemas/compose.schema.yaml" ]
-  [ -f "${data_dir}/schemas/projects.schema.yaml" ]
-  [ ! -e "${data_dir}/images" ]
-  [ ! -e "${data_dir}/devcontainers" ]
+  [ -f "${output}/compose.schema.yaml" ]
+  [ -f "${output}/projects.schema.yaml" ]
 }
 
 # bats test_tags=integration
-@test "make uninstall removes the seed files that an older release installed" {
-  local bin_dir data_dir lib_dir
-  bin_dir="${TEST_TMPDIR}/bin-install"
-  data_dir="${TEST_TMPDIR}/data-home/dctl"
-  lib_dir="${TEST_TMPDIR}/lib/dctl"
-  run make -C "${BATS_TEST_DIRNAME}/.." install \
-    BIN_DIR="$bin_dir" DATA_DIR="$data_dir" LIB_DIR="$lib_dir"
-  [ "$status" -eq 0 ]
-  # What an older release left behind.
-  mkdir -p "${data_dir}/images/agents" "${data_dir}/images/zig-dev" \
-    "${data_dir}/devcontainers/agents" "${data_dir}/devcontainers/general"
-  touch "${data_dir}/images/agents/Dockerfile" "${data_dir}/images/zig-dev/zig-zls-init" \
-    "${data_dir}/devcontainers/agents/devcontainer.json" \
-    "${data_dir}/devcontainers/agents/seccomp-bwrap.json" \
-    "${data_dir}/devcontainers/general/devcontainer.json" \
-    "${data_dir}/devcontainers/general.yaml" "${data_dir}/devcontainers/README.md" \
-    "${lib_dir}/deploy.sh"
-
-  run make -C "${BATS_TEST_DIRNAME}/.." uninstall \
-    BIN_DIR="$bin_dir" DATA_DIR="$data_dir" LIB_DIR="$lib_dir"
-  [ "$status" -eq 0 ]
-  [ ! -e "${bin_dir}/dctl" ]
-  [ ! -e "$lib_dir" ]
-  [ ! -e "$data_dir" ]
-}
-
-# bats test_tags=integration
-@test "install-systemd writes a service with the selected BIN_DIR" {
-  local systemd_dir bin_dir
+@test "install-systemd writes a service that runs the selected DCTL_BIN" {
+  local systemd_dir dctl_bin
   systemd_dir="${TEST_TMPDIR}/systemd-user"
-  bin_dir="${TEST_TMPDIR}/bin"
+  dctl_bin="${TEST_TMPDIR}/bin/dctl"
 
-  run make install-systemd BIN_DIR="$bin_dir" SYSTEMD_DIR="$systemd_dir"
+  run make install-systemd DCTL_BIN="$dctl_bin" SYSTEMD_DIR="$systemd_dir"
   [ "$status" -eq 0 ]
 
-  run grep -F "ExecStart=${bin_dir}/dctl image build --all" \
+  run grep -F "ExecStart=${dctl_bin} image build --all" \
     "${systemd_dir}/dctl-image-build.service"
   [ "$status" -eq 0 ]
 }
